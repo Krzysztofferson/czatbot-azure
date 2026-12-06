@@ -20,7 +20,7 @@ SYSTEM_PROMPT = (
     "Pytanie pochodzi z rozpoznawania mowy, więc może zawierać błędy: domyśl się, o co chodzi. "
     "Zwracasz się do rozmówcy po imieniu, jeśli je znasz."
 )
-MAX_HISTORY = 10
+MAX_HISTORY = 12
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # maks. 10 MB nagrania
