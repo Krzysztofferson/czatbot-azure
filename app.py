@@ -44,6 +44,34 @@ def index():
     return render_template("index.html", history=get_history())
 
 
+# Ustawienia potrzebne zawsze oraz te zależne od dostawcy modelu (LLM_PROVIDER).
+COMMON_SETTINGS = ["SPEECH_KEY", "SPEECH_ENDPOINT", "FLASK_SECRET_KEY"]
+PROVIDER_SETTINGS = {
+    "azure": [
+        "AZURE_OPENAI_API_KEY",
+        "AZURE_OPENAI_ENDPOINT",
+        "AZURE_OPENAI_DEPLOYMENT",
+        "AZURE_OPENAI_API_VERSION",
+    ],
+    "gemini": ["GEMINI_API_KEY", "GEMINI_MODEL"],
+}
+
+
+@app.route("/health")
+def health():
+    """Czy aplikacja ma wszystkie potrzebne ustawienia. Pokazuje tylko true/false, nigdy wartości."""
+    provider = os.getenv("LLM_PROVIDER", "azure")  # ta sama wartość domyślna co w llm.py
+    if provider not in PROVIDER_SETTINGS:
+        return jsonify(LLM_PROVIDER=provider, error="Nieznany dostawca LLM_PROVIDER"), 503
+
+    names = COMMON_SETTINGS + PROVIDER_SETTINGS[provider]
+    settings = {name: bool(os.getenv(name)) for name in names}  # brak albo pusta wartość -> False
+
+    # 200, gdy wszystko jest; 503, gdy czegoś brakuje (przyda się dla curl --fail i Health check).
+    status = 200 if all(settings.values()) else 503
+    return jsonify(LLM_PROVIDER=provider, **settings), status
+
+
 @app.route("/api/voice-chat", methods=["POST"])
 def voice_chat():
     timings = {}  # ile milisekund trwał każdy etap
